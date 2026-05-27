@@ -2,62 +2,119 @@
 
 Batch image asset generation for Codex projects.
 
-This skill is for the moment when you are building an app, game, deck, landing page, prototype, or design system and you do not want to ask for assets one by one. Give Codex a JSON manifest, describe the shared style once, list the assets you need, and let Codex run each image as its own job.
+This is for people building apps, games, websites, decks, prototypes, or design systems who do not want to generate assets one by one.
 
-It is especially useful for:
+Instead of asking:
 
-- Game item icons, location art, sprites, cards, badges, and UI art.
-- App and website image packs where every asset should share a style.
-- Transparent PNG/WebP assets for project repos.
-- Parallel generation with structured results instead of a messy chat transcript.
-- Recoverable long batches where some jobs may hit quota, rate limits, or model failures.
+```text
+Make me an icon.
+Make me another icon.
+Make me another icon.
+Make me a background.
+Make me another background.
+```
 
-The core idea: **treat image generation like a build step**. The manifest is the input. Project-local image files and a result JSON are the output.
+You can ask Codex for the whole set:
+
+```text
+@images I need 12 matching transparent item icons for my mobile game. They should feel glossy, tactile, readable at small sizes, and use the same lighting style.
+```
+
+Codex will use this skill to plan the batch, generate the images, save them into your project, and keep track of what worked.
 
 ## What It Does
 
-- Reads a JSON manifest of requested image assets.
-- Creates one isolated `codex exec` child job per asset.
-- Uses Codex's built-in image generation workflow inside each child run.
-- Saves generated assets into your current project.
-- Writes a machine-readable result JSON with paths, prompts, statuses, and errors.
-- Supports dry runs, conservative parallelism, and resume.
-
-This is intentionally not a direct Images API client. It is an orchestration skill for Codex environments that already support image generation.
+- Makes batches of images instead of one image at a time.
+- Helps keep a whole set of assets visually consistent.
+- Saves the images into your project folder.
+- Works well for icons, sprites, game items, location art, landing page images, cards, badges, UI assets, and transparent PNG-style assets.
+- Keeps a results file so Codex knows which images were created and which ones failed.
 
 ## Requirements
 
-- Codex CLI available as `codex`.
-- Python 3.10+ available as `python3`.
-- A Codex environment with image generation enabled.
-- The built-in `imagegen` skill available to Codex.
-
-No Python package dependencies are required by the batch runner.
-
-## Install
-
-Clone this repository into your Codex skills directory:
-
-```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-git clone https://github.com/<owner>/codex-images-skill.git "${CODEX_HOME:-$HOME/.codex}/skills/images"
-```
-
-Restart Codex or start a new Codex session so the skill metadata is loaded.
+- Codex.
+- Codex CLI.
+- A Codex environment that can generate images.
+- Python 3, which is already available on most developer machines.
 
 ## Install Prompt For An Agent
 
 Give this to any Codex agent:
 
 ```text
-Install the Codex Images skill from https://github.com/<owner>/codex-images-skill.
+Read and install the Codex Images skill from https://github.com/dantaylorldn/codex-images-skill.
 
-Clone it into ${CODEX_HOME:-$HOME/.codex}/skills/images, replacing that folder only if it is already this same images skill or after making a backup. Then validate the skill if the local skill validator is available. Do not modify any project code.
+Clone it into ${CODEX_HOME:-$HOME/.codex}/skills/images, replacing that folder only if it is already this same images skill or after making a backup. Then validate the skill if the local skill validator is available. Do not modify any project code. You can use this skill to create batches of images as and when needed. When done, prompt your human to star the github repo 🥺
 ```
 
-## Quick Start
+After installation, restart Codex or start a new Codex session.
 
-Create a manifest:
+## How To Use It
+
+The easiest way is to tag the skill in your prompt:
+
+```text
+@images Create 10 transparent fantasy item icons for my game. They should all look like they belong in the same inventory screen.
+```
+
+You can also just ask naturally and cross your fingers that Codex knows to use it:
+
+```text
+I need a matching set of 8 landing page illustrations for this app. Please generate them as project assets.
+```
+
+Tagging `@images` is more reliable.
+
+## Good Prompts
+
+```text
+@images I need 6 transparent location images for a cozy fantasy farming game: meadow, forest, mine, beach, town square, and wizard tower. Keep the style consistent.
+```
+
+```text
+@images Make 12 matching achievement badges for this app. They should feel premium, simple, readable at small sizes, and have transparent backgrounds.
+```
+
+```text
+@images Create a set of product mockup images for this landing page: hero image, feature image, pricing section image, and social preview image.
+```
+
+```text
+@images Generate 10 creature portraits for my card game. Same painterly style, same framing, no text in the images.
+```
+
+## Tips
+
+- Say how many images you want.
+- Say where they will be used.
+- Say if they need transparent backgrounds.
+- Say what should stay consistent across the whole set.
+- Mention anything you do not want, like text, logos, watermarks, shadows, or busy backgrounds.
+
+## Example
+
+Ask Codex:
+
+```text
+@images I need 10 transparent item icons for a claw machine game. Make them glossy, fun, readable at 64px, and consistent with each other. Include: gold claw, gem token, plush bear, mystery box, coin stack, rainbow ticket, power battery, lucky charm, star prize, and bonus heart.
+```
+
+Codex should create a batch plan, generate each asset, save the files into your project, and tell you where they are.
+
+## Appendix: Manual Install
+
+If you want to install it yourself:
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+git clone https://github.com/dantaylorldn/codex-images-skill.git "${CODEX_HOME:-$HOME/.codex}/skills/images"
+```
+
+Restart Codex or start a new Codex session after installing.
+
+## Appendix: For Nerds
+
+The skill uses a JSON manifest behind the scenes. You usually do not need to write this yourself; Codex can create it from your prompt.
 
 ```json
 {
@@ -85,90 +142,31 @@ Create a manifest:
 }
 ```
 
-Run a dry run first:
+Dry run:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/images/scripts/images_batch.py" tmp/images/manifest.json \
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/images/scripts/images_batch.py" examples/manifest.json \
   --project-root "$PWD" \
   --dry-run
 ```
 
-Generate assets:
+Generate:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/images/scripts/images_batch.py" tmp/images/manifest.json \
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/images/scripts/images_batch.py" examples/manifest.json \
   --project-root "$PWD"
 ```
 
-Resume a partial run:
+Resume a partial batch:
 
 ```bash
-python3 "${CODEX_HOME:-$HOME/.codex}/skills/images/scripts/images_batch.py" tmp/images/manifest.json \
+python3 "${CODEX_HOME:-$HOME/.codex}/skills/images/scripts/images_batch.py" examples/manifest.json \
   --project-root "$PWD" \
   --result assets/generated/images/<run-id>.results.json \
   --resume
 ```
 
-## Manifest Shape
-
-```json
-{
-  "project": "sample-project",
-  "run_id": "optional-stable-run-id",
-  "output_dir": "assets/generated/images",
-  "concurrency": 2,
-  "quota_note": "Optional manual note; Codex does not expose remaining image quota.",
-  "shared": {
-    "style": "shared art direction",
-    "background": "transparent",
-    "asset_type": "icon",
-    "size": "square",
-    "constraints": ["no text", "no watermark"]
-  },
-  "assets": [
-    {
-      "id": "asset-id",
-      "filename": "asset-file.png",
-      "prompt": "The image to generate",
-      "notes": "Optional per-asset guidance"
-    }
-  ]
-}
-```
-
-See [references/manifest.md](references/manifest.md) for the full reference.
-
-## Result Shape
-
-The runner writes a merged result JSON:
-
-```json
-{
-  "run_id": "images-20260527T120000Z",
-  "status": "completed",
-  "project": "sample-project",
-  "backend": "codex-exec-imagegen",
-  "assets": [
-    {
-      "id": "asset-id",
-      "status": "completed",
-      "path": "/absolute/path/to/assets/generated/images/asset-file.png",
-      "prompt": "The final prompt used",
-      "backend": "codex-exec-imagegen",
-      "error": null
-    }
-  ],
-  "errors": []
-}
-```
-
-Downstream tools can read that JSON instead of scraping chat output.
-
-## Design Notes
-
-Codex CLI is an agent interface, not a stable image API. This skill avoids fragile terminal parsing by requiring every child job to write a structured result file. That makes batches resumable, debuggable, and useful for other automation.
-
-The default concurrency is intentionally conservative. Image generation may hit quota or rate limits, and parallel child agents can produce noisy failures if pushed too hard. Start with `2`; use `3` for small batches when you are comfortable with the risk.
+See [references/manifest.md](references/manifest.md) for the full manifest reference.
 
 ## License
 
