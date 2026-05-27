@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.codex-images/
+tmp/
+output/
+assets/generated/
+*.results.json

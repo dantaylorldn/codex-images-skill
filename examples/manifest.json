@@ -1,0 +1,23 @@
+{
+  "project": "sample-game",
+  "output_dir": "assets/generated/images",
+  "concurrency": 2,
+  "shared": {
+    "asset_type": "transparent game item icon",
+    "style": "polished tactile mobile-game icon, readable at 64px",
+    "background": "transparent",
+    "constraints": ["no text", "no watermark", "consistent lighting", "generous padding"]
+  },
+  "assets": [
+    {
+      "id": "gold-claw",
+      "filename": "icon-gold-claw.png",
+      "prompt": "A shiny golden arcade claw with rounded edges"
+    },
+    {
+      "id": "gem-token",
+      "filename": "icon-gem-token.png",
+      "prompt": "A faceted teal gem token with a subtle inner glow"
+    }
+  ]
+}

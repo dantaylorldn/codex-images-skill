@@ -1,0 +1,4 @@
+interface:
+  display_name: "Images"
+  short_description: "Batch project image asset generation"
+  default_prompt: "Use $images to generate project image assets from a JSON manifest."
